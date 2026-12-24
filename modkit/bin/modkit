@@ -1,0 +1,4 @@
+#!/bin/bash
+# Runs modkit with Homebrew's Python. Add this folder to PATH to type `modkit` anywhere.
+here="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd -P)"
+exec /usr/bin/env PATH="/opt/homebrew/bin:$PATH" python3 -I "$here/../modkit.py" "$@"

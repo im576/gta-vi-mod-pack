@@ -1,0 +1,58 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "modkit: read design spec",
+      "type": "process",
+      "command": "${workspaceFolder}/modkit/bin/modkit",
+      "args": ["brief"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "modkit: test all mods",
+      "type": "shell",
+      "command": "${workspaceFolder}/modkit/bin/modkit test --all",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "modkit: test this mod",
+      "type": "shell",
+      "command": "${workspaceFolder}/modkit/bin/modkit test",
+      "options": { "cwd": "${fileDirname}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "modkit: watch this mod",
+      "type": "shell",
+      "command": "${workspaceFolder}/modkit/bin/modkit watch",
+      "options": { "cwd": "${fileDirname}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "modkit: pack this mod",
+      "type": "shell",
+      "command": "${workspaceFolder}/modkit/bin/modkit pack",
+      "options": { "cwd": "${fileDirname}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "modkit: search natives",
+      "type": "shell",
+      "command": "${workspaceFolder}/modkit/bin/modkit natives ${input:nativeQuery}",
+      "problemMatcher": []
+    },
+    {
+      "label": "modkit: new mod",
+      "type": "shell",
+      "command": "${workspaceFolder}/modkit/bin/modkit new ${input:modId}",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    { "id": "nativeQuery", "type": "promptString", "description": "Search natives (words, NAME, or 0x hash)" },
+    { "id": "modId", "type": "promptString", "description": "New mod id (lowercase-with-dashes)" }
+  ]
+}

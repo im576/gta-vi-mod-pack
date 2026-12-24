@@ -1,0 +1,8 @@
+{
+  "schema": "vise.vmod.v1",
+  "id": "modkit-selftest",
+  "name": "modkit self-test",
+  "version": "0.1.0",
+  "author": "modkit",
+  "min_vise_version": "0.9.9"
+}

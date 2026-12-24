@@ -1,0 +1,28 @@
+--- a/hosts/mod-test/main.cpp
++++ b/hosts/mod-test/main.cpp
+@@ -59,6 +59,9 @@
+ 
+ #if defined(_WIN32)
+ #  include <windows.h>
++#elif defined(__APPLE__)
++#  include <mach-o/dyld.h>
++#  include <unistd.h>
+ #else
+ #  include <unistd.h>
+ #endif
+@@ -98,6 +101,15 @@
+     if (length == 0 || length >= buffer.size())
+         throw std::runtime_error("could not locate the vise-mod-test executable");
+     return fs::path(buffer.data(), buffer.data() + length);
++#elif defined(__APPLE__)
++    std::uint32_t length = 1024;
++    std::vector<char> buffer(length);
++    if (_NSGetExecutablePath(buffer.data(), &length) != 0) {
++        buffer.resize(length);
++        if (_NSGetExecutablePath(buffer.data(), &length) != 0)
++            throw std::runtime_error("could not locate the vise-mod-test executable");
++    }
++    return fs::canonical(buffer.data());
+ #else
+     return fs::canonical("/proc/self/exe");
+ #endif

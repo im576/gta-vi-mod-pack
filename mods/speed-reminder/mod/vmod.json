@@ -1,0 +1,8 @@
+{
+  "schema": "vise.vmod.v1",
+  "id": "speed-reminder",
+  "name": "Speed Reminder",
+  "version": "0.1.0",
+  "author": "Local development",
+  "min_vise_version": "0.9.9"
+}

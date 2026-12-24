@@ -1,0 +1,8 @@
+.DS_Store
+~$*.docx
+modkit/build/
+modkit/natives/
+modkit/dist/
+.vscode/mcp.json
+.vscode/settings.json
+modkit/runtime/bin/
