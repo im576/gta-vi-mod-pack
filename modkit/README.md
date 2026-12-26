@@ -17,6 +17,8 @@ rules mods follow; this file covers how modkit itself works.
 - `runtime/`: Apple Silicon builds of VISE's offline runner (`vise-mod-test`, the Luau plugin),
   the Luau 0.751 interpreter, `vise_test.luau`, and the natives profile. `SOURCES.md` has the
   source commits, checksums, and the one macOS patch.
+- `spec.py`: turns `docs/<id>/spec.md` into the styled PDF and draws the README pictures, using the look in
+  [`docs/template/`](../docs/template/README.md) and headless Chromium.
 - `templates/`: what `modkit new` copies. `--native` adds a C++ plugin cross-compiled with
   MinGW-w64 against the VISE SDK.
 - `tests/fixture-mod/`: `modkit selftest`.
@@ -35,4 +37,6 @@ folder to verify the package.
 changes, or on `--rebuild`. Sources: the 1.0.2.1 natives profile (names, hashes, RVAs), VISE's
 ABI audit (verified signatures, rage.tools parameter lists, crash and ABI hazards), and every
 `vise.native.call` in VISE's scripts and these mods (signatures in real use, with file and line).
+Where VISE has no signature, the one from ScriptHook VI's native list is shown and labelled
+`not proven by VISE`. That list agrees with 274 of the 286 signatures VISE's scripts prove.
 Natives with no known signature are marked `unknown`.

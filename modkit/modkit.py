@@ -21,6 +21,10 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+# bin/modkit runs Python isolated, which leaves this folder off the import path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import spec
+
 KIT = Path(__file__).resolve().parent
 PROJECTS = KIT.parent
 MODS = PROJECTS / "mods"
@@ -33,7 +37,8 @@ RUNTIME = KIT / "runtime"
 BUILD = KIT / "build"
 DIST = KIT / "dist"
 NATIVES_DB = KIT / "natives" / "natives.sqlite"
-DESIGN_SPEC = PROJECTS / "design" / "GTA-VI-Mod-Design-Spec.docx"
+SCRIPTHOOK_SIGS = RUNTIME / "profiles" / "scripthook-vi.1.0.2.1.json"
+DOCS = PROJECTS / "docs"
 
 # Shared Luau libraries are looked up in this order. Installed mods share one scripts/lib
 # folder in the runner, so a mod's own libraries come first and ours carry an mk_ prefix.
@@ -194,12 +199,22 @@ def lint(out: Path, mod: Path, mod_id: str) -> bool:
         ok = False
         say((result.stdout + result.stderr).replace(staged, shown))
     if LSP.is_file():
-        files = sorted(out.joinpath("scripts").rglob("*.luau"))
+        # VISE's own bundled libraries have type errors nobody here can fix.
+        upstream = {p.name for p in (BUNDLE / "scripts" / "lib").glob("*.luau")}
+        own = {p.name for p in (mod / "mod" / "scripts").rglob("*.luau")}
+        files = sorted(p for p in out.joinpath("scripts").rglob("*.luau") if p.name in own or p.name not in upstream)
         result = run([LSP, "analyze", "--platform", "standard", "--flag", "LuauSolverV2=false",
                       "--definitions", f"@vise={BUNDLE / 'sdk' / 'luau' / 'vise.d.luau'}", *files],
                      capture_output=True, text=True)
         problems = [l for l in (result.stdout + result.stderr).splitlines()
                     if l.strip() and not l.startswith("[INFO]") and "Unknown require" not in l]
+        mine, keep = [], True
+        for line in problems:
+            if re.search(r"\(\d+,\d+\): ", line):  # otherwise more about the problem above
+                keep = not any(f"/lib/{name}(" in line for name in upstream - own)
+            if keep:
+                mine.append(line)
+        problems = mine
         if result.returncode and problems:
             ok = False
             say("\n".join(problems).replace(staged, shown).replace(os.path.relpath(staged), shown))
@@ -311,8 +326,13 @@ def cmd_new(args) -> int:
             for key, value in swaps.items():
                 text = text.replace(key, value)
             target.write_text(text)
-    say(f"Created {dest}")
-    say(f"Next: modkit test {mod_id}")
+    design = DOCS / mod_id / "spec.md"
+    if not design.exists():
+        design.parent.mkdir(parents=True, exist_ok=True)
+        text = (DOCS / "template" / "new-spec.md").read_text()
+        design.write_text(text.replace("__MOD_NAME__", name).replace("__DATE__", time.strftime("%-d %B %Y")))
+    say(f"Created {dest} and {design}")
+    say(f"Next: write the spec, then modkit spec {mod_id} and modkit test {mod_id}")
     return 0
 
 
@@ -392,6 +412,8 @@ def cmd_pack(args) -> int:
 
 def build_natives_db() -> None:
     profile = json.loads((RUNTIME / "profiles" / "natives.1.0.2.1.json").read_text())
+    # ScriptHook VI's list matches 274 of the 286 signatures VISE's scripts prove, so it comes last.
+    second = json.loads(SCRIPTHOOK_SIGS.read_text())
     patches_file = BUNDLE / "tools" / "ragetools-pr-patches.json"
     patches = {p["name"] if "::" in p["name"] else f"{p['namespace']}::{p['name']}": p
                for p in json.loads(patches_file.read_text())["patches"]} if patches_file.is_file() else {}
@@ -403,10 +425,11 @@ def build_natives_db() -> None:
         for script in root.rglob("*.luau"):
             if "build" in script.parts:
                 continue
-            for lineno, line in enumerate(script.read_text(errors="replace").splitlines(), 1):
-                for name, sig in NATIVE_CALL_RE.findall(line):
-                    where = f"{script.relative_to(root.parent)}:{lineno}"
-                    usage.setdefault(name, {}).setdefault(sig, []).append(where)
+            text = script.read_text(errors="replace")
+            for found in NATIVE_CALL_RE.finditer(text):  # calls are often split over several lines
+                name, sig = found.groups()
+                where = f"{script.relative_to(root.parent)}:{text.count(chr(10), 0, found.start()) + 1}"
+                usage.setdefault(name, {}).setdefault(sig, []).append(where)
     NATIVES_DB.parent.mkdir(parents=True, exist_ok=True)
     tmp = NATIVES_DB.with_suffix(".tmp")
     tmp.unlink(missing_ok=True)
@@ -423,13 +446,19 @@ def build_natives_db() -> None:
         patch = patches.get(name, {})
         seen = usage.get(name, {})
         ranked = sorted(seen.items(), key=lambda kv: -len(kv[1]))
+        # Only VISE's own scripts are evidence for a signature: our mods could repeat a wrong guess.
+        proven = {s: count for s, places in ranked if (count := sum(w.startswith("scripts/") for w in places))}
         sig, source = None, None
         if n.get("verified_x64_sig"):
             sig, source = n["verified_x64_sig"], "binary-verified (profile)"
         elif patch.get("verified_x64_sig"):
             sig, source = patch["verified_x64_sig"], "binary-verified (ABI audit)"
-        elif ranked:
-            sig, source = ranked[0][0], f"used by {len(ranked[0][1])} VISE script call(s)"
+        elif proven:
+            sig = max(proven, key=lambda s: proven[s])
+            source = f"used by {proven[sig]} VISE script call(s)"
+        elif n["hash"].upper().replace("0X", "0x") in second:
+            sig, confidence = second[n["hash"].upper().replace("0X", "0x")]
+            source = f"ScriptHook VI, {confidence} (not proven by VISE)"
         examples = [w for _, places in ranked for w in places][:5]
         others = [s for s, _ in ranked if s != sig]
         db.execute("INSERT INTO natives VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (
@@ -447,7 +476,7 @@ def build_natives_db() -> None:
 def natives_db() -> sqlite3.Connection:
     stale = not NATIVES_DB.is_file() or any(
         p.stat().st_mtime > NATIVES_DB.stat().st_mtime
-        for p in (RUNTIME / "profiles" / "natives.1.0.2.1.json", Path(__file__)))
+        for p in (RUNTIME / "profiles" / "natives.1.0.2.1.json", SCRIPTHOOK_SIGS, Path(__file__)))
     if stale:
         build_natives_db()
     db = sqlite3.connect(NATIVES_DB)
@@ -550,59 +579,49 @@ def cmd_doctor(args) -> int:
     return 0 if ok else 1
 
 
+def specs(names: list[str], everything: bool = False) -> list[Path]:
+    """The design specs of the named mods, or of the mod in the current folder."""
+    known = sorted(path.parent.name for path in DOCS.glob("*/spec.md"))
+    if everything:
+        names = known
+    elif not names:
+        here = Path.cwd().resolve()
+        names = [name for name in known if any((root / name) in (here, *here.parents) for root in (MODS, DOCS))]
+    if not names:
+        raise Fail(f"Name a mod. Specs: {', '.join(known)}")
+    missing = [name for name in names if name not in known]
+    if missing:
+        raise Fail(f"No spec for {', '.join(missing)}. Specs: {', '.join(known)}")
+    return [DOCS / name / "spec.md" for name in names]
+
+
 def cmd_brief(args) -> int:
-    """Reads the editable Word spec without requiring Word on the development host."""
     try:
-        with zipfile.ZipFile(DESIGN_SPEC) as document:
-            root = ET.fromstring(document.read("word/document.xml"))
-    except FileNotFoundError as error:
-        raise Fail(f"No design specification found at {DESIGN_SPEC}.") from error
-    except (OSError, KeyError, zipfile.BadZipFile, ET.ParseError) as error:
-        raise Fail(f"Could not read {DESIGN_SPEC.name}: {error}") from error
-    except ImportError as error:
-        # A Homebrew Python build can have an Expat linkage mismatch with macOS.
-        system_python = Path("/usr/bin/python3")
-        if system_python.is_file() and Path(sys.executable).resolve() != system_python.resolve():
-            return run([system_python, "-I", Path(__file__), *sys.argv[1:]]).returncode
-        raise Fail(f"Python's XML parser is unavailable: {error}") from error
-
-    word = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-
-    def text(element: ET.Element) -> str:
-        return "".join(
-            (part.text or "") if part.tag == f"{word}t" else " "
-            for part in element.iter()
-            if part.tag in {f"{word}t", f"{word}br", f"{word}tab"}
-        ).strip()
-
-    sections: list[tuple[str, list[str]]] = []
-    for block in root.findall(f"./{word}body/*"):
-        if block.tag == f"{word}p":
-            value = text(block)
-            style = block.find(f"./{word}pPr/{word}pStyle")
-            style_name = style.get(f"{word}val") if style is not None else ""
-            if style_name == "Heading1" and value:
-                sections.append((value, []))
-            elif value and sections:
-                prefix = "### " if style_name == "Heading2" else ""
-                sections[-1][1].append(prefix + value)
-        elif block.tag == f"{word}tbl" and sections:
-            for row in block.findall(f"./{word}tr"):
-                cells = [" ".join(text(p) for p in cell.findall(f"./{word}p"))
-                         for cell in row.findall(f"./{word}tc")]
-                sections[-1][1].append(" | ".join(cells))
-
-    if not sections:
-        raise Fail(f"{DESIGN_SPEC.name} has no sections styled as Heading 1.")
-    selected = sections
+        found = spec.sections(specs([args.id] if args.id else [])[0])
+    except spec.SpecError as error:
+        raise Fail(str(error)) from error
     if args.section:
         title = args.section.strip().casefold()
-        selected = [(name, lines) for name, lines in sections if name.casefold() == title]
-        if not selected:
-            raise Fail(f"No section named '{args.section}'. Available: "
-                       + ", ".join(name for name, _ in sections))
+        available = ", ".join(name for name, _ in found)
+        found = [(name, lines) for name, lines in found if name.casefold() == title]
+        if not found:
+            raise Fail(f"No section named '{args.section}'. Available: {available}")
+    say("\n\n".join("\n".join([f"## {name}", *lines]) for name, lines in found))
+    return 0
 
-    say("\n\n".join("\n".join([f"## {name}", *lines]) for name, lines in selected))
+
+def cmd_spec(args) -> int:
+    """Makes the styled PDF and the README card of a spec, or the pictures for the README."""
+    try:
+        if args.art:
+            for path in spec.art(DOCS / "art" / "titles.md", DOCS / "template"):
+                say(f"Wrote {path.relative_to(PROJECTS)}")
+            return 0
+        for source in specs(args.mods, args.all):
+            output, pages = spec.build(source, DOCS / "template")
+            say(f"Wrote {output.relative_to(PROJECTS)} ({pages} pages) and card.png")
+    except spec.SpecError as error:
+        raise Fail(str(error)) from error
     return 0
 
 
@@ -614,9 +633,16 @@ def main() -> int:
     p = sub.add_parser("list", help="list mods")
     p.set_defaults(fn=cmd_list)
 
-    p = sub.add_parser("brief", help="read the current design specification")
+    p = sub.add_parser("brief", help="read a mod's design spec as plain text")
+    p.add_argument("id", nargs="?")
     p.add_argument("--section", help="read one section by its heading")
     p.set_defaults(fn=cmd_brief)
+
+    p = sub.add_parser("spec", help="make the styled PDF of a design spec")
+    p.add_argument("mods", nargs="*")
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--art", action="store_true", help="draw the README pictures instead")
+    p.set_defaults(fn=cmd_spec)
 
     p = sub.add_parser("new", help="create a mod from the template")
     p.add_argument("id")

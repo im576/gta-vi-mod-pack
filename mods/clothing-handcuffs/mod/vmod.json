@@ -1,0 +1,8 @@
+{
+  "schema": "vise.vmod.v1",
+  "id": "clothing-handcuffs",
+  "name": "Clothing & Handcuffs",
+  "version": "0.3.0",
+  "author": "Local development",
+  "min_vise_version": "0.9.9"
+}

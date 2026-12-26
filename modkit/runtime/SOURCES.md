@@ -19,3 +19,5 @@ cmake --build luau-build --target Luau.Repl.CLI
 ```
 
 The packaged files are `vise-build/hosts/mod-test/vise-mod-test`, `vise-build/plugins/luau/libvise-luau.so`, and `luau-build/luau`. The fake-game profile and `vise_test.luau` come from the same VISE source commit. VISE's CMake file pins its own embedded Luau dependency separately from the standalone interpreter. [VISE source archive](https://codeload.github.com/letilav0/VISE/tar.gz/76e5dab6a5d1f429a4323a86f4b5f10b5ce341d9) · [Luau source archive](https://codeload.github.com/luau-lang/luau/tar.gz/658989e5a686c2983fc47bbf28c20a4733aef232)
+
+`profiles/scripthook-vi.1.0.2.1.json` holds the signature and confidence of each native, converted from the GTA VI NativeDB of [ScriptHook VI](https://github.com/modpapi/scripthook-vi), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was read from the C++ header Kerosene generates from it. Changed: parameter types written as VISE signature letters, names left out.

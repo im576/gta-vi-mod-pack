@@ -6,3 +6,6 @@ modkit/dist/
 .vscode/mcp.json
 .vscode/settings.json
 modkit/runtime/bin/
+# The Pricedown license allows no copies of the font. docs/template/README.md says where to get it.
+docs/template/fonts/Pricedown*
+__pycache__/

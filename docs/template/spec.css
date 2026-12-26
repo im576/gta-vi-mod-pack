@@ -1,0 +1,115 @@
+/* Colors: the sunset of the GTA VI logo on black. */
+:root {
+  --dusk: #4C5FCA; --orchid: #813DBB; --flamingo: #CC46A0; --coral: #F76685; --tangerine: #FF885F; --amber: #FFA948;
+  --sunset: linear-gradient(90deg, var(--dusk), var(--orchid), var(--flamingo), var(--coral), var(--tangerine), var(--amber));
+  --text: #D9D6E3; --quiet: #9C97AD; --line: #2A2738; --panel: #100F18;
+}
+@page { size: 816px 1056px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #000; color: var(--text); font: 400 15.5px/1.5 Barlow, sans-serif; }
+#source { width: 816px; }
+
+.page { position: relative; width: 816px; height: 1056px; overflow: hidden; background: #000; break-after: page; }
+.page:last-child { break-after: auto; }
+.page:not(.cover)::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--sunset); }
+.content { position: absolute; inset: 54px 64px 66px; }
+footer { position: absolute; inset: auto 64px 32px; display: flex; gap: 14px; align-items: baseline;
+  font: 500 13px/1 "Barlow Condensed"; letter-spacing: .08em; text-transform: uppercase; color: var(--quiet); }
+footer span:first-child { color: #fff; }
+footer b { margin-left: auto; font-size: 17px; font-weight: 700; color: var(--amber); }
+
+h1 { line-height: 0; margin-bottom: 18px; }
+h1 .searchable { position: absolute; font: 400 1px/1 Barlow; color: #000; }
+h2 { font: 700 21px/1.2 "Barlow Condensed"; letter-spacing: .05em; text-transform: uppercase; color: var(--coral); margin: 22px 0 7px; }
+.content > h2:first-child { margin-top: 6px; }
+h4 { font: 700 17px/1.25 "Barlow Condensed"; letter-spacing: .04em; color: #fff; }
+p { margin-bottom: 11px; }
+p.lead { font-size: 19px; line-height: 1.45; color: #fff; margin-bottom: 16px; }
+b { font-weight: 600; color: #fff; }
+a { color: var(--amber); text-decoration: none; }
+code { font: 500 13.5px ui-monospace, Menlo, monospace; color: var(--amber); }
+ul { list-style: none; margin-bottom: 12px; }
+ul li { position: relative; padding-left: 20px; margin-bottom: 6px; }
+ul li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 7px; height: 7px; background: var(--flamingo); transform: rotate(45deg); }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 14.5px; line-height: 1.4; }
+th { text-align: left; font: 700 14px/1 "Barlow Condensed"; letter-spacing: .1em; text-transform: uppercase; color: var(--quiet); padding: 0 14px 9px 0; border-bottom: 2px solid var(--flamingo); }
+td:has(.button) { white-space: nowrap; }
+td { padding: 7.5px 14px 7.5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { font-weight: 600; color: #fff; white-space: nowrap; }
+.button { width: 27px; height: 27px; vertical-align: middle; margin: -5px 3px -2px -3px; }
+.button .face { fill: #fff; }
+.button .ring { fill: none; stroke: #fff; stroke-width: 1.5; }
+.button :not(.face, .ring, text) { fill: none; stroke: #000; stroke-width: 2.1; }
+.button .solid { fill: #000 !important; stroke: none !important; }
+.button text { font-family: "Barlow Condensed"; font-weight: 700; text-anchor: middle; fill: #000; }
+
+.figures { display: grid; gap: 16px; margin: 4px 0 18px; }
+.figures.n2 { grid-template-columns: 1fr 1fr; }
+figure img { display: block; width: 100%; border-radius: 5px; border: 1px solid var(--line); }
+figure.beside { display: grid; gap: 22px; align-items: end; }
+figcaption { margin-top: 8px; font-size: 13.5px; line-height: 1.4; color: var(--quiet); }
+figcaption b { font: 700 14px "Barlow Condensed"; letter-spacing: .06em; color: var(--coral); margin-right: 5px; }
+
+aside { background: var(--panel); border-left: 4px solid var(--amber); border-radius: 0 5px 5px 0; padding: 14px 20px 5px; margin: 6px 0 18px; }
+aside.hold { border-color: var(--dusk); }
+aside h4 { margin-bottom: 4px; }
+
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; margin: 4px 0 22px; }
+.stats div { background: var(--panel); border-top: 3px solid var(--coral); border-radius: 0 0 5px 5px; padding: 13px 16px; }
+.stats strong { display: block; font: 700 38px/1 "Barlow Condensed"; color: #fff; }
+.stats span { display: block; margin-top: 5px; font-size: 13.5px; line-height: 1.35; color: var(--quiet); }
+
+.timeline { list-style: none; margin: 6px 0 12px; }
+.timeline li { position: relative; padding: 0 0 13px 92px; }
+.timeline li::before { content: ""; position: absolute; left: 66px; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--coral); }
+.timeline li:not(:last-child)::after { content: ""; position: absolute; left: 71px; top: 22px; bottom: -3px; width: 1px; background: var(--orchid); }
+.timeline li > b { position: absolute; left: 0; top: 0; font: 700 18px/1.25 "Barlow Condensed"; color: var(--amber); }
+.timeline p { margin: 2px 0 0; }
+
+.status { margin: 4px 0 18px; }
+.status div { display: grid; grid-template-columns: 116px 168px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.4; }
+.status i { justify-self: start; align-self: start; font: 700 12.5px/1 "Barlow Condensed"; letter-spacing: .07em; text-transform: uppercase; padding: 5px 8px; border-radius: 3px; color: #000; background: var(--amber); }
+.status .check i { background: none; color: var(--coral); box-shadow: inset 0 0 0 1.5px var(--coral); }
+.status .hold i { background: var(--dusk); color: #fff; }
+
+.contents { margin: 2px 0 24px; }
+.contents a { display: flex; align-items: baseline; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); font: 600 20px/1.2 "Barlow Condensed"; letter-spacing: .03em; }
+.contents i { width: 20px; font-style: normal; font-size: 15px; color: var(--coral); }
+.contents b { color: #fff; }
+.contents span { margin-left: auto; color: var(--quiet); }
+
+/* The cover: gameplay frames cut into panels like the box art. */
+.panels { position: absolute; inset: 0 0 auto; height: 690px; }
+.panels div { position: absolute; }
+.panels svg { width: 100%; height: 100%; }
+.panels.n1 div { inset: 0; }
+.panels.n5 div:nth-child(1) { left: 0; top: 0; width: 424px; height: 331px; clip-path: polygon(0 0, 424px 0, 359px 331px, 0 290px); }
+.panels.n5 div:nth-child(2) { left: 386px; top: 0; width: 430px; height: 255px; clip-path: polygon(46px 0, 430px 0, 430px 228px, 0 255px); }
+.panels.n5 div:nth-child(3) { left: 0; top: 299px; width: 357px; height: 391px; clip-path: polygon(0 0, 357px 41px, 294px 391px, 0 391px); }
+.panels.n5 div:nth-child(4) { left: 304px; top: 250px; width: 300px; height: 440px; clip-path: polygon(80px 14px, 300px 0, 259px 440px, 0 440px); }
+.panels.n5 div:nth-child(5) { left: 573px; top: 236px; width: 243px; height: 454px; clip-path: polygon(41px 13px, 243px 0, 243px 454px, 0 454px); }
+.fade { position: absolute; inset: 0 0 auto; height: 692px; background: linear-gradient(180deg, rgba(76,95,202,.2), rgba(204,70,160,.14) 45%, rgba(0,0,0,.35) 74%, #000 99%); }
+.cover-text { position: absolute; inset: auto 48px 44px; }
+.kicker { font: 600 17px/1 "Barlow Condensed"; letter-spacing: .22em; text-transform: uppercase; color: #fff; margin-bottom: 14px; }
+.cover-title { margin-bottom: 20px; }
+.tagline { font-size: 20px; line-height: 1.45; color: #fff; max-width: 640px; margin-bottom: 26px; }
+.facts { display: flex; gap: 40px; padding-top: 18px; border-top: 2px solid var(--flamingo); }
+.facts span { display: block; font: 500 13px/1 "Barlow Condensed"; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); margin-bottom: 7px; }
+.facts b { font: 700 20px/1 "Barlow Condensed"; }
+
+/* Pictures for the README: one card per mod, the banner and the heading strips. */
+.card, .banner, .strip { position: relative; overflow: hidden; height: 100vh; }
+.card .panels, .banner .panels { height: 100%; }
+.card .fade, .banner .fade { height: 100%; background: linear-gradient(180deg, rgba(76,95,202,.15), rgba(0,0,0,.15) 40%, rgba(0,0,0,.86)); }
+.card .art-title { position: absolute; left: 30px; bottom: 24px; margin: 0; }
+.banner .art-title { position: absolute; left: 40px; bottom: 30px; margin: 0; }
+.banner .panels.n5 div { top: 0; height: 100%; width: 24%; clip-path: polygon(17% 0, 100% 0, 83% 100%, 0 100%); }
+.banner .panels.n5 div:nth-child(1) { left: -4%; }
+.banner .panels.n5 div:nth-child(2) { left: 16.4%; }
+.banner .panels.n5 div:nth-child(3) { left: 36.8%; }
+.banner .panels.n5 div:nth-child(4) { left: 57.2%; }
+.banner .panels.n5 div:nth-child(5) { left: 77.6%; width: 27%; }
+.strip .art-title { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); margin: 0; }
+.strip::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: var(--sunset); }

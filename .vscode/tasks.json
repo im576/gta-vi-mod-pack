@@ -2,11 +2,11 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "modkit: read design spec",
+      "label": "modkit: read this mod's design spec",
       "type": "process",
       "command": "${workspaceFolder}/modkit/bin/modkit",
       "args": ["brief"],
-      "options": { "cwd": "${workspaceFolder}" },
+      "options": { "cwd": "${fileDirname}" },
       "problemMatcher": []
     },
     {
