@@ -5,12 +5,32 @@ This file records what was built and how it was checked.
 
 ## Next work
 
-Close Quarters is at design draft 0.4 and fully written as version 0.1.0. It passes offline and has never run in the game.
+Close Quarters is at design draft 0.5 and fully written as version 0.2.0. It passes offline and has never run in the game.
 The next step is the in-game list below, in order. Fix what it finds before adding anything.
 The PDF is a reading copy of `spec.md`. Run `modkit spec close-quarters` after editing the spec.
 REF files are gameplay frames. UI files are proposed overlays.
 
 ## Built
+
+### 0.2.0: voices and the side prompts, CQ-011 and CQ-022 (2026-12-26, offline only)
+
+- CQ-011: Flirt and Actions show in the right-hand corner above the game's own rows. The list still opens beside the person.
+- CQ-022: subtitles from the mod are gone. `cq_voice` names a few of the game's recorded lines for each moment, and the first one the speaker's voice has is said. The game picks the take, the lips and its own subtitle.
+- An answer waits for the player's line to end, five seconds at most. Someone who can't answer any more doesn't, and nobody talks over a story conversation.
+- Holding hands, following and letting go have answers too.
+
+Checked on the Mac mini:
+
+- `modkit test close-quarters`: 57 passed. `modkit selftest` and `modkit test --all`: passed.
+- 8 of the new rules were broken on purpose. Tests caught 7, and the last one, an answer from someone knocked out by the shove, has a check now.
+
+How the lines work:
+
+- The call is `PLAY_PED_AMBIENT_SPEECH_NATIVE` with a request filled in like the game's own scripts do. VISE's notes and several mods describe it working in the running game. The natives list shows its second argument as `u64`; VISE passes the same thing as `sbuf`.
+- A line's number is its lowercase name hashed without the last three mixing steps. `Voice.number` does this.
+- Heard in the game by other modders: `greet_friendly`, `greet_response`, `whats_up`, `thanks_friendly`, `thanks_wary`, `thanks_compliment`, `generic_agree`, `insult_response`, `challenge_threaten`, `goodbye_response`, `greet_friendly_farewell`, `generic_curse_med`, `generic_curse_high`, `fuck_you_back`, `go_to_hell`, `greet_player_high`.
+- The rest were matched by number to lines the game's own scripts ask for, or are on a list of police lines. Nobody has confirmed which street voices have them, or that every name is exact.
+- No line made for flirting was found. The player's lines are the closest the leads are likely to have.
 
 ### 0.1.0: CQ-001 to CQ-021 (2026-12-26, offline only)
 
@@ -34,7 +54,7 @@ Different from the starter spec:
 
 - No scenes inside a car. The game has no couple clips for the seats, so they happen beside it.
 - Pools and hot tubs use standing positions in shallow water. Boats aren't told apart from other places.
-- No voices. Strangers answer in subtitles, and R2 plays a kiss.
+- No voice button in scenes. R2 plays a kiss.
 - People look at each other only as far as the clip does it.
 - A shower at home is learned the first time the player uses it.
 - Clothes in scenes need Clothing & Handcuffs 0.4.0. Without it the player is told why nothing changes.
@@ -58,6 +78,7 @@ Turn on "Testing: write places and clips to the log" on the overlay page. Read t
 12. With Clothing & Handcuffs 0.4.0: undress, dress, and leave undressed. Every piece comes back.
 13. The corner hints don't cover the game's own in a shop, at the gym or while focusing on someone.
 14. Frame rate on a full beach.
+15. Compliment, tease, insult and shove a few different people, as Jason and as Lucia. The log says `voice <moment>: <line>` or `none`. Note lines that don't suit the moment and moments that are often `none`, and change the lists at the top of `cq_voice`.
 
 These calls have signatures VISE hasn't proven. A wrong one may do nothing or crash the game, so check them first when something fails:
 
@@ -66,6 +87,7 @@ These calls have signatures VISE hasn't proven. A wrong one may do nothing or cr
 - Places: `HAS_ENTITY_CLEAR_LOS_TO_COORD`, `HAS_ENTITY_CLEAR_LOS_TO_ENTITY`, `IS_ENTITY_IN_WATER`, `GET_ENTITY_SUBMERGED_LEVEL`, `GET_CLOSEST_VEHICLE` (can crash while the world loads, so the mod waits 10 seconds)
 - Camera: `IS_GAMEPLAY_CAM_RENDERING`, `GET_FINAL_RENDERED_CAM_*`, `SET_CAM_NEAR_CLIP`, `_IS_CUTSCENE_PLAYING`
 - Holding hands with a stranger: `TASK_FOLLOW_AND_CONVERSE_WITH_PED`, mood `0x81038CCA`, and flags 745, 836 and 927. ViceNET uses these.
+- Voices: `PLAY_PED_AMBIENT_SPEECH_NATIVE` (seen working by others, not by us), `IS_ANY_SPEECH_PLAYING`, `_IS_ANY_SCRIPTED_CONVERSATION_ONGOING`
 - Clips: the flag that makes both people share one origin (`0x1000`), and the head and hand bones
 
 Kerosene uses these in the running game, so they are better supported: `TASK_TURN_PED_TO_FACE_COORD`,
@@ -85,6 +107,7 @@ Kerosene uses these in the running game, so they are better supported: `TASK_TUR
 ## Decisions from the user
 
 - 2026-12-26: Build from the starter spec, improve it and add what helps, without stopping for approval.
+- 2026-12-26: No subtitles. People have their own dialogue, so use the lines that match. Flirt and Actions go on the side and the list stays beside the person. The other differences from the starter spec are fine.
 
 ## Checks
 

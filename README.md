@@ -20,7 +20,7 @@ Every mod has its code, its tests and a design spec you can read like a game man
 <tr>
 <td colspan="2" valign="top">
 <a href="docs/close-quarters/README.md"><img src="docs/close-quarters/card.png" alt="Close Quarters" width="100%"></a>
-<p><b>Close Quarters</b> · 0.1.0<br>
+<p><b>Close Quarters</b> · 0.2.0<br>
 Hold someone's hand, walk to a lounger, a railing or the open sand, and start a scene made from the game's own animations. Free the cameras the game keeps locked, and have more to say to strangers. Adults only, and only with someone who wants to be there.</p>
 <p><a href="docs/close-quarters/README.md">Features</a> · <a href="docs/close-quarters/Close-Quarters-Spec.pdf">Spec</a> · <a href="mods/close-quarters">Code</a></p>
 </td>
@@ -57,6 +57,7 @@ All three mods are built and pass their offline tests. None has been played in t
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | Clothing data, and notes on what really works in the running game |
 | [vi-data](https://github.com/ragetools/vi-data) | The names, lengths and sizes of the game's animations and furniture |
 | [ViceNET](https://github.com/trevaun23/ViceNET) | How far apart two people stand in shared animations, and how a stranger takes your hand |
+| [RydeME Partner](https://github.com/diskondire/RydeME-Partner) | Which of the game's recorded lines people have heard, and how to ask for one |
 | [gta6-runtime-hashes](https://github.com/shyncf-source/gta6-runtime-hashes) | More animation names, for checking ours |
 | [rage.tools](https://rage.tools) and ScriptHook VI | What the game's own functions are called and what they expect |
 | **Specs and art** | |

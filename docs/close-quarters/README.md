@@ -2,7 +2,7 @@
 
 Hold someone's hand, walk to a lounger, a railing or the open sand, and start a scene made from the game's own animations. Free the cameras the game keeps locked, and have more to say to strangers.
 
-**Version 0.1.0** · Built, not yet played in the real game
+**Version 0.2.0** · Built, not yet played in the real game
 
 [Spec (PDF)](Close-Quarters-Spec.pdf) · [Spec text](spec.md) · [Build notes](build-notes.md) · [All the code](../../mods/close-quarters)
 
@@ -44,7 +44,8 @@ Hold someone's hand, walk to a lounger, a railing or the open sand, and start a 
 
 | Feature | What it does | Code |
 | --- | --- | --- |
-| Flirt and Actions | Two prompts when you focus on someone with L2, and a list beside them | [cq_actions](../../mods/close-quarters/mod/scripts/lib/cq_actions.luau) |
+| Flirt and Actions | Two prompts on the right when you focus on someone with L2, and a list beside them | [cq_actions](../../mods/close-quarters/mod/scripts/lib/cq_actions.luau) |
+| Voices | You and they speak with the game's own recorded lines, picked to fit the moment | [cq_voice](../../mods/close-quarters/mod/scripts/lib/cq_voice.luau) |
 | Rapport | Stranger, friendly, receptive. Two noes are final | [cq_rapport](../../mods/close-quarters/mod/scripts/lib/cq_rapport.luau) |
 | Holding hands and following | They walk with you until you let go, draw a weapon or get into trouble | [cq_company](../../mods/close-quarters/mod/scripts/lib/cq_company.luau) |
 
@@ -57,10 +58,10 @@ Hold someone's hand, walk to a lounger, a railing or the open sand, and start a 
 | What shows when | Decides which part of the mod has the controller | [cq_mod](../../mods/close-quarters/mod/scripts/lib/cq_mod.luau) |
 | Game calls | The only part that touches the game | [cq_game](../../mods/close-quarters/mod/scripts/lib/cq_game.luau) |
 | Start of the mod | Puts all of this together | [close_quarters](../../mods/close-quarters/mod/scripts/close_quarters.luau) |
-| Tests | 49 offline tests | [tests](../../mods/close-quarters/tests) |
+| Tests | 57 offline tests | [tests](../../mods/close-quarters/tests) |
 
 ## Still to check in the game
 
-Whether two bodies line up, whether railings and walls are found, whether every locked camera is recognized, and whether a stranger's hand really closes around yours. The [build notes](build-notes.md#still-to-check-in-the-game) have the full list.
+Whether two bodies line up, whether railings and walls are found, whether every locked camera is recognized, which lines each voice has, and whether a stranger's hand really closes around yours. The [build notes](build-notes.md#still-to-check-in-the-game) have the full list.
 
 [Back to the docs library](../README.md)

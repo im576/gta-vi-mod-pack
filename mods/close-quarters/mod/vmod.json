@@ -2,7 +2,7 @@
   "schema": "vise.vmod.v1",
   "id": "close-quarters",
   "name": "Close Quarters",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Local development",
   "min_vise_version": "0.9.9"
 }

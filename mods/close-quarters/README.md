@@ -7,8 +7,8 @@ Scenes between consenting adults made from the game's own animations, free camer
 | Button | What it does | When |
 | --- | --- | --- |
 | Hold D-pad right | Start Scene or Call Over | Hand in hand beside a place, or at home with the partner |
-| Tap Triangle/Y | Flirt | Focused on a stranger with L2/LT |
-| Hold Triangle/Y | Actions | The same |
+| Tap Triangle/Y | Flirt, shown on the right | Focused on a stranger with L2/LT |
+| Hold Triangle/Y | Actions, a list beside them | The same |
 | Tap R3 | Free Camera | Where the game fixes its camera |
 | Hold R3 | Fly Camera | On foot, outside missions |
 | Hold D-pad up | Get Dressed | Ten seconds after a scene, or at home |
@@ -25,6 +25,7 @@ Keep every new action behind `People.able`, and every running one behind `People
 - `cq_spots` finds places, using the furniture list in `cq_models`. `cq_book` picks positions from `cq_book_data`.
 - `cq_scene` plays a scene and `cq_play` runs its buttons and views. `cq_nudge` is Line Up. `cq_looks` asks Clothing & Handcuffs to change clothes.
 - `cq_actions`, `cq_rapport` and `cq_company` are talking to strangers, how well it goes, and walking together.
+- `cq_voice` lists which of the game's recorded lines fit each moment, and asks for them.
 - `cq_studio` and `cq_camera` are the free cameras. `cq_wash` lists the shower movements.
 - `cq_saves` keeps favorites, corrections and showers. `cq_settings` is the overlay page.
 - `cq_game` is the only part that calls the game.

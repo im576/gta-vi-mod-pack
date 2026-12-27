@@ -13,6 +13,7 @@ local Saves = require("cq_saves")
 local Scene = require("cq_scene")
 local Spots = require("cq_spots")
 local Studio = require("cq_studio")
+local Voice = require("cq_voice")
 
 export type Settings = {
     instant: () -> boolean, dress: () -> boolean, walls: () -> boolean, hide: () -> boolean, report: () -> boolean,
@@ -28,6 +29,7 @@ export type Mod = {
     log: (string) -> (),
     rapport: Rapport.Rapport,
     company: Company.Company,
+    voice: Voice.Voice,
     actions: Actions.Actions,
     spots: Spots.Spots,
     studio: Studio.Studio,
@@ -79,10 +81,11 @@ function Mod.new(o: {
 }): Mod
     local rapport = Rapport.new()
     local saves = Saves.load(o.store)
+    local voice = Voice.new(o.game, o.random, o.log)
     return {
         game = o.game, settings = o.settings, saves = saves, looks = o.looks, random = o.random, log = o.log,
         rapport = rapport, company = Company.new(o.game),
-        actions = Actions.new(o.game, rapport, o.random, o.settings.instant),
+        voice = voice, actions = Actions.new(o.game, rapport, voice, o.random, o.settings.instant),
         spots = Spots.new(),
         studio = Studio.new(o.game, o.settings.walls, function(ped)
             local person = o.game.person(ped)
@@ -125,9 +128,7 @@ end
 -- Weapon up, running, hurt or wanted: every prompt goes and hands are let go.
 local function cancel(mod: Mod, player: string)
     mod.menu, mod.target, mod.offer, mod.calling = nil, nil, nil, nil
-    if Actions.busy(mod.actions) then
-        Actions.stop(mod.actions)
-    end
+    Actions.stop(mod.actions)
     if mod.company.ped and mod.company.kind == "hands" then
         release(mod, player, true)
     end
@@ -202,12 +203,13 @@ local function choose(mod: Mod, player: string, item: Actions.Item, target: Targ
     local ped = target.ped
     if item.id == "let_go" then
         release(mod, player, true)
+        Voice.say(mod.voice, "bye", ped, player)
     elseif item.id == "hands" or item.id == "follow" then
         if mod.company.ped and mod.company.ped ~= ped then
             release(mod, player, true)
         end
         Company.take(mod.company, player, ped, item.id :: any)
-        mod.game.say(if item.id == "hands" then "Come here. Take my hand." else "Come with me.")
+        Actions.invite(mod.actions, player, ped)
     elseif item.id == "shove" and mod.me and People.distance(mod.me, target.person) > SHOVE then
         say(mod, "Too far away.")
     else
@@ -333,9 +335,7 @@ end
 local function begin(mod: Mod, player: string, me: People.Person, offer: Offer)
     local spot = offer.spot
     mod.offer, mod.menu, mod.target, mod.calling = nil, nil, nil, nil
-    if Actions.busy(mod.actions) then
-        Actions.stop(mod.actions)
-    end
+    Actions.stop(mod.actions)
     if mod.company.ped == offer.ped and mod.company.kind == "hands" then
         mod.game.let_go(offer.ped, player)
     end
@@ -383,7 +383,7 @@ local function offer_scene(mod: Mod, dt: number, player: string, me: People.Pers
     elseif offer.call then
         mod.calling = { ped = offer.ped, left = 14 }
         mod.game.walk(offer.ped, me.x, me.y, me.z)
-        mod.game.say("Hey, come here a second.")
+        Voice.say(mod.voice, "call", player, offer.ped)
     else
         begin(mod, player, me, offer)
     end
@@ -556,9 +556,9 @@ end
 
 export type View = {
     x: number?, y: number?, z: number?,
-    rows: { any }?, -- beside that point
+    rows: { any }?, -- at that point
     labels: { string }?, chosen: number?, -- a list beside it instead
-    corner: { any },
+    corner: { any }, -- on the right, above the game's own
     message: string?,
 }
 
@@ -577,8 +577,8 @@ function Mod.view(mod: Mod): View
     if mod.studio.mode ~= "off" then
         return view
     elseif target then
-        view.x, view.y, view.z = target.person.x, target.person.y, target.person.z + 0.35
         if menu then
+            view.x, view.y, view.z = target.person.x, target.person.y, target.person.z + 0.35
             view.labels, view.chosen = {}, menu.at
             for _, item in menu.items do
                 table.insert(view.labels :: { string }, item.label)
@@ -587,11 +587,10 @@ function Mod.view(mod: Mod): View
             return view
         end
         local quick = Actions.quick(mod.actions, target.ped, People.police(target.person))
-        view.rows = {}
         if quick then
-            table.insert(view.rows :: { any }, { button = "triangle", label = if quick.flirt and quick.stage == 0 then "FLIRT" else quick.label })
+            table.insert(view.corner, { button = "triangle", label = if quick.flirt and quick.stage == 0 then "FLIRT" else quick.label })
         end
-        table.insert(view.rows :: { any }, { button = "triangle", label = "ACTIONS", ring = Hold.progress(mod.talk) })
+        table.insert(view.corner, { button = "triangle", label = "ACTIONS", ring = Hold.progress(mod.talk) })
     elseif offer and not mod.calling then
         view.x, view.y, view.z = offer.spot.x, offer.spot.y, offer.spot.z + offer.spot.top
         view.rows = { { button = "right", label = if offer.call then "CALL OVER" else "START SCENE", ring = Hold.progress(mod.start) } }

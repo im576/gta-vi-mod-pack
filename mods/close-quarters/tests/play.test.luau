@@ -5,6 +5,7 @@ local Looks = require("cq_looks")
 local Mod = require("cq_mod")
 local Scene = require("cq_scene")
 local Spots = require("cq_spots")
+local Voice = require("cq_voice")
 local Wash = require("cq_wash")
 
 local function model(name: string): string
@@ -47,7 +48,7 @@ local function world(over: any?): any
     local w: any = {
         people = { me = person({ model = JASON, male = true }) }, partner = nil, hands = 9, story = false, interior = 0,
         armed = false, sprint = false, wanted = false, object = nil, car = nil, open = true, water = 0, own = false,
-        buttons = {}, sticks = { lx = 0, ly = 0, rx = 0, ry = 0 }, camera = nil, clips = {}, playing = {}, said = {}, calls = {},
+        buttons = {}, sticks = { lx = 0, ly = 0, rx = 0, ry = 0 }, camera = nil, clips = {}, playing = {}, said = {}, voices = {}, chatter = false, calls = {},
         kept = {}, roll = 0, loaded = true, joins = true, lines = {},
         settings = { instant = false, dress = false, walls = true, hide = false, report = false },
     }
@@ -117,7 +118,16 @@ local function world(over: any?): any
     function game.playing(ped, dict, clip) return w.clip ~= nil and w.clip[1] == dict and w.clip[2] == clip end
     function game.stop(ped) w.playing[ped] = nil end
     function game.stop_clip(ped) w.playing[ped] = nil note("stop_clip") end
-    function game.say(line) table.insert(w.said, line) end
+    function game.speak(ped, line, to)
+        local has = w.voices[ped]
+        if has and not has[line] then
+            return false
+        end
+        table.insert(w.said, { ped = ped, line = line, to = to })
+        return true
+    end
+    function game.speaking(ped) return w.talking == ped end
+    function game.conversation() return w.chatter end
     function game.buttons() return table.clone(w.buttons) end
     function game.sticks() return table.clone(w.sticks) end
     function game.view() return { x = 0, y = -3, z = 1.6, pitch = 0, roll = 0, yaw = 0, fov = 50 } end
@@ -687,10 +697,16 @@ end)
 
 T.test("CQ-011 L2 shows the prompts, holding Triangle opens the list, the D-pad scrolls, Cross picks", function()
     local w = street()
-    sees(w, "FLIRT", true)
-    sees(w, "ACTIONS", true)
-    hold(w, "triangle")
     local view = Mod.view(w.mod)
+    T.equal(view.rows, nil, "nothing beside the person until the list is open")
+    T.equal(#view.corner, 2)
+    T.equal(view.corner[1].label, "FLIRT")
+    T.equal(view.corner[2].label, "ACTIONS")
+    T.truthy(view.corner[2].ring)
+    hold(w, "triangle")
+    view = Mod.view(w.mod)
+    T.near(view.y, w.people.sam.y, 0.01, "the list stays beside them")
+    sees(w, "FLIRT", false)
     T.equal(view.labels[1], "COMPLIMENT")
     T.equal(view.chosen, 1)
     tap(w, "down")
@@ -707,6 +723,140 @@ T.test("CQ-011 L2 shows the prompts, holding Triangle opens the list, the D-pad 
     w.buttons.L2 = nil
     run(w, 5)
     T.equal(shown(w), "")
+end)
+
+-- Who said something fitting which moment, in order.
+local function heard(w: any): string
+    local all = {}
+    for _, said in w.said do
+        local name = "?"
+        for _, lines in Voice.LINES do
+            for _, list in { lines.best, lines.last } do
+                for _, line in list do
+                    if Voice.number(line) == said.line then
+                        name = line
+                    end
+                end
+            end
+        end
+        table.insert(all, said.ped .. " " .. name)
+    end
+    return table.concat(all, ", ")
+end
+
+T.test("CQ-022 the names give the numbers the game's own scripts use", function()
+    for name, number in {
+        greet_friendly = 0x9123729A, thanks_compliment = 0x5D3AF41E, generic_not_impressed = 0x7378B521,
+        whats_your_problem = 0x03D9E730, just_leave_me = 0x72B2D12F, goodbye_response = 0x9AE2B3FC,
+    } :: { [string]: number } do
+        T.equal(Voice.number(name), number, name)
+    end
+end)
+
+T.test("CQ-022 a line is asked for the way the game's own scripts do", function()
+    local to = T.handle(7)
+    local request = Voice.request(Voice.number("greet_friendly"), to)
+    for at, value in {
+        [0x10] = 0x9123729A, [0x14] = 0, [0x18] = 0xFFFFFFFF, [0x1C] = 0xA7D938A5, [0x24] = 4, [0x28] = 2,
+        [0x40] = 2, [0x44] = 0x00010101,
+    } do
+        T.equal(buffer.readu32(request, at), value, string.format("at %x", at))
+    end
+    T.equal(buffer.readstring(request, 0x2C, 16), to)
+end)
+
+T.test("CQ-022 both of them use their own voice, and the answer fits how it went", function()
+    local w = street()
+    tap(w, "triangle")
+    run(w, 5)
+    T.equal(heard(w), "me generic_impressed, sam thanks_compliment")
+    T.equal(w.said[1].to, "sam")
+    T.equal(w.said[2].to, "me")
+
+    w = street({ roll = 0.99 })
+    tap(w, "triangle")
+    run(w, 5)
+    T.equal(heard(w), "me greet_player_nice_outfit, sam thanks_wary")
+
+    w = street()
+    pick(w, "TRASH TALK")
+    run(w, 5)
+    T.equal(heard(w), "me insult_generic, sam whats_your_problem")
+
+    w = street()
+    pick(w, "SHOULDER CHECK")
+    run(w, 5)
+    T.equal(heard(w), "sam defensive_shove")
+end)
+
+T.test("CQ-022 taking a hand gets a yes, letting go a goodbye", function()
+    local w = receptive()
+    w.said = {}
+    pick(w, "HOLD HANDS")
+    run(w, 4)
+    T.equal(heard(w), "me lets_do_this, sam agree_friendly")
+    w.said = {}
+    pick(w, "LET GO")
+    run(w, 1)
+    T.equal(heard(w), "sam goodbye_friendly")
+end)
+
+T.test("CQ-022 a voice without the first line uses the next, and one with none stays quiet", function()
+    local w = street({ voices = { me = { [Voice.number("greet_friendly")] = true }, sam = {} } })
+    tap(w, "triangle")
+    run(w, 5)
+    T.equal(heard(w), "me greet_friendly")
+    T.truthy(#w.clips >= 2, "they still gesture")
+    sees(w, "FLIRT", false)
+    sees(w, "TEASE", true)
+end)
+
+T.test("CQ-022 nobody answers over the player, for five seconds at most", function()
+    local w = street()
+    w.talking = "me"
+    tap(w, "triangle")
+    run(w, 3)
+    T.equal(#w.said, 1)
+    w.talking = nil
+    run(w, 0.2)
+    T.equal(#w.said, 2)
+
+    w = street()
+    w.talking = "me"
+    tap(w, "triangle")
+    run(w, 6)
+    T.equal(#w.said, 2)
+end)
+
+T.test("CQ-022 nobody knocked out answers, nobody talks over the story, and running off ends it", function()
+    for _, state in { "cold", "dead", "alarmed" } do
+        local w = street()
+        tap(w, "triangle")
+        run(w, 0.8)
+        w.people.sam[state] = true
+        run(w, 5)
+        T.equal(#w.said, 1, state)
+        T.equal(w.mod.actions.busy_with, nil, state)
+    end
+    local down = street()
+    pick(down, "SHOULDER CHECK")
+    down.people.sam.cold = true
+    run(down, 3)
+    T.equal(#down.said, 0, "knocked out by the shove")
+
+    local w = street({ chatter = true })
+    tap(w, "triangle")
+    run(w, 5)
+    T.equal(#w.said, 0)
+
+    w = receptive()
+    w.said = {}
+    pick(w, "FOLLOW ME")
+    w.sprint = true
+    run(w, 1)
+    w.sprint = false
+    run(w, 4)
+    T.equal(#w.said, 1, "no late answer")
 end)
 
 T.test("CQ-012 two that go well open Pull Close, Hold Hands and Follow Me", function()

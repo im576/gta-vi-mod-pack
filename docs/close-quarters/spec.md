@@ -3,8 +3,8 @@ title: Close Quarters
 kicker: Grand Theft Auto VI / Story mode mod
 tagline: Hold someone's hand, walk to a lounger, a railing or the open sand, and start a scene made from the game's own animations. Free the cameras the game keeps locked, and have more to say to strangers.
 footer: Close Quarters
-fact: Design | Draft 0.4
-fact: Mod | Version 0.1.0
+fact: Design | Draft 0.5
+fact: Mod | Version 0.2.0
 fact: Date | 26 December 2026
 fact: Status | Built, not yet played
 cover: images/REF-008-beach.jpg | 46% 60% / auto 125%
@@ -113,13 +113,17 @@ Leaving, a mission, a wanted level, taking damage or loading a save all return t
 
 ## Talking to strangers
 
-Focus on someone with {hold:L2}, as you would to greet them. Two small prompts join the game's own.
+Focus on someone with {hold:L2}, as you would to greet them. Two small prompts join the game's own on the right.
 
-![UI-04 A tap flirts. A hold opens the list.](images/UI-04-talk.jpg 70%)
+![UI-04 Flirt and Actions sit above the game's own rows. A tap flirts, a hold opens the list.](images/UI-04-talk.jpg 70%)
 
 ![UI-05 The list floats beside them and time keeps moving.](images/UI-05-list.jpg 78%)
 
 Scroll with {tap:up} {tap:down}, choose with {tap:cross} and close with {tap:circle}.
+
+### When it all stops
+
+Drawing a weapon, sprinting, getting hurt or a wanted level closes everything and lets go of their hand. Someone who is only following you keeps up when you run.
 
 ## How they answer
 
@@ -136,9 +140,19 @@ Everyone starts as a stranger. Each thing that goes well brings them a step clos
 - **The police** take a compliment and nothing else.
 - **Let Go** ends it kindly. They stop, look at you and walk on.
 
-### When it all stops
+### In their own voice
 
-Drawing a weapon, sprinting, getting hurt or a wanted level closes everything and lets go of their hand. Someone who is only following you keeps up when you run.
+Everything said out loud is a line the game already recorded, in that person's own voice. The mod picks the line, and the game picks the take and moves their lips.
+
+| Moment | What you hear |
+| --- | --- |
+| It goes well | A thank-you, then something interested or amused as they warm to you. |
+| It doesn't | An unimpressed answer. The final no is a clear "leave me alone". |
+| You're rude or shove them | "What's your problem", or an insult back. |
+| They join you, or you let go | A friendly yes, or a goodbye. |
+| You speak first | Jason or Lucia reacts, teases, insults or calls out in their own voice. |
+
+They wait for you to finish before they answer. Not every voice has every line, so each moment has a few to fall back on. If none fits, they answer with a gesture. The game's own subtitle setting decides whether you also see the words.
 
 ## Settings
 
@@ -163,14 +177,15 @@ Claude's build log. The whole design is written as a mod and passes its offline 
 ::: stats
 204 | positions, from 1,788 animations already in the game
 213 | kinds of furniture the mod recognizes
-49 | offline tests for this mod, all passing
+57 | offline tests for this mod, all passing
 0 | minutes played in the real game so far
 :::
 
 ::: timeline
 Draft 0.3 | Your starter spec | Scenes, cameras and free roam, with 17 checks.
-Draft 0.4 | Research | I went through the game's animation lists, a paired-animation mod and gameplay footage to see what really exists.
-0.1.0 | First version | All three parts, built to that research. 14 safety rules were then broken on purpose. Tests caught 13, and the last one now has its own.
+Draft 0.4 | Research | The game's animation lists and footage showed what really exists.
+0.1.0 | First version | All three parts. 14 safety rules were broken on purpose to prove the tests.
+0.2.0 | Real voices | People speak with the game's own lines. Flirt and Actions moved to the side.
 :::
 
 ### What I added
@@ -183,9 +198,9 @@ Draft 0.4 | Research | I went through the game's animation lists, a paired-anima
 
 ### Different from the starter spec
 
-- There are no scenes inside a car. The game has no couple animations for it, so they happen beside one.
+- Scenes happen beside a car. The game has no couple animations inside one.
 - Pools use standing positions in shallow water, and boats aren't told apart from other places.
-- There are no voices. The button for that plays a kiss instead, and strangers answer in subtitles.
+- Strangers and the leads speak, but scenes have no voice button. That button plays a kiss instead.
 - People look at each other only as far as the animation does it.
 - The mod learns where your shower is the first time you use it.
 
@@ -200,6 +215,7 @@ done | Safety | Adults only, willing only, and stopping at once.
 check | Two bodies together | Whether the game lines both people up. Line Up is the fallback.
 check | Finding places | Walls and railings are found by sight. Odd shapes may be missed.
 check | Fixed cameras | Whether every chair, mirror and booth is recognized.
+check | Voices | Which lines each voice really has, and whether they suit the moment. The log names every line played.
 check | Hands | Whether a stranger's hand really closes around yours.
 :::
 
@@ -228,11 +244,11 @@ Start with your partner on an empty beach. Hold hands, walk to a lounger and hol
 | CQ-008 | Use both sticks in a scene. | Pace and camera change. Nobody walks away. |
 | CQ-009 | Tap right and left in a scene. | The next and previous positions follow smoothly. |
 | CQ-010 | Undress in a scene, then leave. | You stay undressed and Get Dressed shows. |
-| CQ-011 | Focus on someone and hold triangle. | The list opens beside them. Up and down scroll, cross picks. |
+| CQ-011 | Focus on someone and hold triangle. | Flirt and Actions show on the right. The list opens beside them. Up and down scroll, cross picks. |
 
 ## More checks
 
-The rest of the starter spec's checks, and four I added for the two rules and Line Up.
+The rest of the starter spec's checks, and five I added for the two rules, Line Up and voices.
 
 | ID | Try this | Expected result |
 | --- | --- | --- |
@@ -246,10 +262,11 @@ The rest of the starter spec's checks, and four I added for the two rules and Li
 | CQ-019 | Hold square in a scene, move your partner, save. Play it again. | The change is still there. |
 | CQ-020 | Get two noes, then turn on Instant rapport. | They're still not interested. |
 | CQ-021 | Get hurt or scare them during a scene. | It stops at once. |
+| CQ-022 | Compliment, tease and insult a few different people. | You speak, they answer in their own voice, and it fits. No text from this mod. |
 
 ## Gameplay references
 
-Select a name to open the footage at the right moment. The original frames are in the images folder. REF images are real gameplay. UI images are mockups drawn over it.
+Select a name to open the footage. REF images are real gameplay. UI images are mockups drawn over it.
 
 ![REF-001 The game pins Sit to the lounger. Start Scene copies this.](images/REF-001-sit.jpg)
 ![REF-007 The game's corner can hold three rows, so the mod's start above them.](images/REF-007-gym.jpg)
@@ -264,5 +281,6 @@ Select a name to open the footage at the right moment. The original frames are i
 | REF-006 | [Showers and romance, 0:59](https://www.youtube.com/watch?v=1vWJWNB_Aj4&t=59s) | The fixed camera in the shower. Used for UI-02. |
 | REF-007 | [Jason at the gym, 2:43](https://www.youtube.com/watch?v=N0-fym-w8Ac&t=163s) | How activities use the corner. |
 | REF-008 | [Beach walk, 20:05](https://www.youtube.com/watch?v=9RHJ1WSFWyE&t=1205s) | Loungers along the beach. |
-| Animations | [vi-data](https://github.com/ragetools/vi-data) and [ViceNET](https://github.com/trevaun23/ViceNET) | Which animations exist, which belong together and how far apart people stand. |
+| Animations | [vi-data](https://github.com/ragetools/vi-data) and [ViceNET](https://github.com/trevaun23/ViceNET) | Which animations exist and how far apart people stand. |
+| Voices | [VISE](https://github.com/letilav0/VISE) and [RydeME Partner](https://github.com/diskondire/RydeME-Partner) | How the game plays a recorded line. |
 | Controls | [Mobalytics](https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-playstation-5-controls) | The game's own button layout. |

@@ -5,6 +5,7 @@
 local Camera = require("cq_camera")
 local Nudge = require("cq_nudge")
 local People = require("cq_people")
+local Voice = require("cq_voice")
 
 export type Near = { ped: string, away: number }
 export type Object = { x: number, y: number, z: number, heading: number }
@@ -490,8 +491,23 @@ function Game.let_go(ped: string, player: string)
     call("PED::SET_PED_KEEP_TASK", "h,b->", ped, false)
 end
 
-function Game.say(line: string)
-    pcall(vise.subtitle.show, line, 2500)
+-- Voices --------------------------------------------------------------------------------------
+
+-- Has someone say one of the game's recorded lines to `to`. False when their voice doesn't have
+-- it or they are already talking.
+function Game.speak(ped: string, line: number, to: string): boolean
+    local ok, said = call("AUDIO::PLAY_PED_AMBIENT_SPEECH_NATIVE", "h,sbuf->b", ped, Voice.request(line, to))
+    return ok and said == true
+end
+
+function Game.speaking(ped: string): boolean
+    return is("AUDIO::IS_ANY_SPEECH_PLAYING", ped)
+end
+
+-- Whether the story has people talking.
+function Game.conversation(): boolean
+    local ok, yes = call("AUDIO::_IS_ANY_SCRIPTED_CONVERSATION_ONGOING", "b->b", false)
+    return ok and yes == true
 end
 
 -- Clips ---------------------------------------------------------------------------------------

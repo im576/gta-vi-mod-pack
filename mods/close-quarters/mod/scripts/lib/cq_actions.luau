@@ -1,13 +1,17 @@
 --!strict
 -- What the player can do with a stranger, who takes it well and how they answer. Nothing here
 -- works on someone who said no for good. `game` is cq_game, or a fake in the tests.
+local People = require("cq_people")
 local Rapport = require("cq_rapport")
+local Voice = require("cq_voice")
 
 export type Item = { id: string, label: string, stage: number, flirt: number?, rude: boolean?, alone: boolean?, with: boolean? }
-type Step = { at: number, run: () -> () }
+-- `ped` with `by`: it also waits for them to finish talking, until then at the latest.
+type Step = { at: number, run: () -> (), ped: string?, by: number? }
 export type Actions = {
     game: any,
     rapport: Rapport.Rapport,
+    voice: Voice.Voice,
     random: () -> number,
     always: () -> boolean, -- Instant Rapport
     steps: { Step },
@@ -33,6 +37,8 @@ Actions.ITEMS = {
     { id = "let_go", label = "LET GO", stage = 0, with = true },
 } :: { Item }
 
+local LISTEN, LISTEN_MOST = 1.6, 5 -- seconds before an answer
+
 type Gesture = { string }
 local THUMB: Gesture = { "0x2534f4cb", "0x8c471d5b" }
 local WAVE: Gesture = { "0x6f5ae843", "0xcd852836" }
@@ -41,20 +47,6 @@ local DISMISS: Gesture = { "0x0121b1a3", "0x678ca090" }
 local STARE: Gesture = { "0x2534f4cb", "0x1007524d" }
 local FLIP: Gesture = { "0x65d46c10", "0xaaa8d181" }
 local FLEX: { Gesture } = { { "0x51cce27b", "0x008efd09" }, { "0x51cce27b", "0x4f479051" }, { "0x13dbdfb6", "0xe2e47ff9" } }
-
-local LINES: { [string]: { string } } = {
-    compliment = { "You look great today.", "That outfit really works on you.", "You’ve got a great smile." },
-    check_out = { "Well, hello.", "Okay, wow." },
-    tease = { "You always this much trouble?", "Bet you say that to everyone." },
-    trash = { "Nice outfit. Lose a bet?", "Move it, tourist." },
-    yes = { "Ha, thank you!", "Aw, you’re sweet.", "Okay, I like you.", "Smooth. Keep going." },
-    receptive = { "So, what are we doing later?", "I could get used to you.", "You’re fun. Let’s hang out." },
-    no = { "Uh, thanks, I guess.", "I’m kind of busy." },
-    over = { "Not interested. Take care.", "I said no. Bye." },
-    angry = { "What is your problem?", "Say that again!" },
-    pose = { "Ha! Look at you.", "Alright, show-off." },
-    police = { "Thank you. Move along now.", "Have a safe day." },
-}
 
 -- The game's own couple goodbyes, with the spacing ViceNET (MIT) measured: metres ahead and to
 -- the side, degrees turned. The player's clip comes first.
@@ -69,9 +61,11 @@ local EMBRACES = {
     },
 }
 
-function Actions.new(game: any, rapport: Rapport.Rapport, random: () -> number, always: () -> boolean): Actions
+function Actions.new(
+    game: any, rapport: Rapport.Rapport, voice: Voice.Voice, random: () -> number, always: () -> boolean
+): Actions
     return {
-        game = game, rapport = rapport, random = random, always = always,
+        game = game, rapport = rapport, voice = voice, random = random, always = always,
         steps = {}, clock = 0, busy_with = nil, pair = nil,
     }
 end
@@ -116,9 +110,16 @@ local function after(actions: Actions, seconds: number, run: () -> ())
     table.insert(actions.steps, { at = actions.clock + seconds, run = run })
 end
 
-local function line(actions: Actions, which: string)
-    local lines = LINES[which]
-    actions.game.say(lines[math.min(#lines, math.floor(actions.random() * #lines) + 1)])
+-- Their answer: once the player has finished talking, if they are still in a state to give one.
+local function answer(actions: Actions, player: string, ped: string, run: () -> ())
+    table.insert(actions.steps, { at = actions.clock + LISTEN, ped = player, by = actions.clock + LISTEN_MOST, run = function()
+        local person = actions.game.person(ped)
+        if person and People.able(person) then
+            run()
+        elseif actions.busy_with == ped then
+            actions.busy_with = nil
+        end
+    end })
 end
 
 local function gesture(actions: Actions, ped: string, clip: Gesture)
@@ -139,23 +140,24 @@ end
 
 local function flirt(actions: Actions, item: Item, player: string, ped: string, police: boolean)
     gesture(actions, player, if item.id == "check_out" then WAVE else THUMB)
-    line(actions, item.id)
-    after(actions, 1.6, function()
+    Voice.say(actions.voice, item.id, player, ped)
+    answer(actions, player, ped, function()
         if police then
-            line(actions, "police")
+            Voice.say(actions.voice, "police", ped, player)
             finish(actions, ped)
             return
         end
         local chance = if actions.always() then 1 else item.flirt :: number
-        local answer = Rapport.ask(actions.rapport, ped, chance, actions.random())
-        if answer == "yes" then
+        local reply = Rapport.ask(actions.rapport, ped, chance, actions.random())
+        if reply == "yes" then
             gesture(actions, ped, GREET)
-            line(actions, if Rapport.stage(actions.rapport, ped) >= Rapport.RECEPTIVE then "receptive" else "yes")
-        elseif answer == "no" then
-            line(actions, "no")
-        elseif answer == "over" then
+            local keen = Rapport.stage(actions.rapport, ped) >= Rapport.RECEPTIVE
+            Voice.say(actions.voice, if keen then "receptive" else "yes", ped, player)
+        elseif reply == "no" then
+            Voice.say(actions.voice, "no", ped, player)
+        elseif reply == "over" then
             gesture(actions, ped, DISMISS)
-            line(actions, "over")
+            Voice.say(actions.voice, "over", ped, player)
         end
         finish(actions, ped)
     end)
@@ -165,10 +167,10 @@ local function rude(actions: Actions, item: Item, player: string, ped: string)
     Rapport.spoil(actions.rapport, ped)
     if item.id == "trash" then
         gesture(actions, player, STARE)
-        line(actions, "trash")
-        after(actions, 1.6, function()
+        Voice.say(actions.voice, "trash", player, ped)
+        answer(actions, player, ped, function()
             gesture(actions, ped, FLIP)
-            line(actions, "angry")
+            Voice.say(actions.voice, "angry", ped, player)
             if actions.random() < 0.15 then
                 actions.game.fight(ped, player)
             end
@@ -178,7 +180,10 @@ local function rude(actions: Actions, item: Item, player: string, ped: string)
     end
     actions.game.flinch(ped, player)
     after(actions, 0.9, function()
-        line(actions, "angry")
+        local person = actions.game.person(ped)
+        if person and not (person.dead or person.cold) then
+            Voice.say(actions.voice, "shoved", ped, player)
+        end
         if actions.random() < 0.3 then
             actions.game.fight(ped, player)
         else
@@ -224,10 +229,18 @@ function Actions.start(actions: Actions, item: Item, player: string, ped: string
         else
             gesture(actions, player, FLEX[math.min(#FLEX, math.floor(actions.random() * #FLEX) + 1)])
             after(actions, 2, function()
-                line(actions, "pose")
+                Voice.say(actions.voice, "pose", ped, player)
                 actions.busy_with = nil
             end)
         end
+    end)
+end
+
+-- "Come with me", and a yes. Nobody waits for it: they are already on their way.
+function Actions.invite(actions: Actions, player: string, ped: string)
+    Voice.say(actions.voice, "invite", player, ped)
+    answer(actions, player, ped, function()
+        Voice.say(actions.voice, "agree", ped, player)
     end)
 end
 
@@ -248,7 +261,9 @@ function Actions.tick(actions: Actions, dt: number, moved: boolean)
     actions.clock += dt
     local due: { Step } = {}
     for i = #actions.steps, 1, -1 do
-        if actions.steps[i].at <= actions.clock then
+        local step = actions.steps[i]
+        local talking = step.ped ~= nil and actions.clock < (step.by or 0) and actions.game.speaking(step.ped)
+        if step.at <= actions.clock and not talking then
             table.insert(due, 1, table.remove(actions.steps, i) :: Step)
         end
     end
