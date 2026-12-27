@@ -18,9 +18,17 @@ Every mod has its code, its tests and a design spec you can read like a game man
 
 <table>
 <tr>
+<td colspan="2" valign="top">
+<a href="docs/close-quarters/README.md"><img src="docs/close-quarters/card.png" alt="Close Quarters" width="100%"></a>
+<p><b>Close Quarters</b> · 0.1.0<br>
+Hold someone's hand, walk to a lounger, a railing or the open sand, and start a scene made from the game's own animations. Free the cameras the game keeps locked, and have more to say to strangers. Adults only, and only with someone who wants to be there.</p>
+<p><a href="docs/close-quarters/README.md">Features</a> · <a href="docs/close-quarters/Close-Quarters-Spec.pdf">Spec</a> · <a href="mods/close-quarters">Code</a></p>
+</td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="docs/clothing-handcuffs/README.md"><img src="docs/clothing-handcuffs/card.png" alt="Clothing & Handcuffs"></a>
-<p><b>Clothing & Handcuffs</b> · 0.3.0<br>
+<p><b>Clothing & Handcuffs</b> · 0.4.0<br>
 Take clothes from anyone who can't defend themselves, one piece at a time or all at once. Cuff people, walk them, carry them and let them go.</p>
 <p><a href="docs/clothing-handcuffs/README.md">Features</a> · <a href="docs/clothing-handcuffs/Clothing-and-Handcuffs-Spec.pdf">Spec</a> · <a href="mods/clothing-handcuffs">Code</a></p>
 </td>
@@ -33,7 +41,7 @@ A small reminder on the screen when you drive over 65 mph. It disappears when yo
 </tr>
 </table>
 
-Both mods are built and pass their offline tests. Neither has been played in the real game yet.
+All three mods are built and pass their offline tests. None has been played in the real game yet.
 
 <h3 id="made-with"><img src="docs/art/made-with.png" alt="Made with" width="100%"></h3>
 
@@ -47,6 +55,9 @@ Both mods are built and pass their offline tests. Neither has been played in the
 | [luau-lsp 1.71.0](https://github.com/JohnnyMorganz/luau-lsp) | Finds mistakes in the code before it runs |
 | **Game knowledge** | |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | Clothing data, and notes on what really works in the running game |
+| [vi-data](https://github.com/ragetools/vi-data) | The names, lengths and sizes of the game's animations and furniture |
+| [ViceNET](https://github.com/trevaun23/ViceNET) | How far apart two people stand in shared animations, and how a stranger takes your hand |
+| [gta6-runtime-hashes](https://github.com/shyncf-source/gta6-runtime-hashes) | More animation names, for checking ours |
 | [rage.tools](https://rage.tools) and ScriptHook VI | What the game's own functions are called and what they expect |
 | **Specs and art** | |
 | [Pricedown](https://typodermicfonts.com/pricedown/) | The titles, in the font of the Grand Theft Auto logo |
@@ -86,6 +97,7 @@ modkit runs on the Mac mini where the mods are made. A fresh copy of this reposi
 <h3 id="credits"><img src="docs/art/credits.png" alt="Credits" width="100%"></h3>
 
 - VISE by letilav0, Luau, luau-lsp and Kerosene are MIT licensed. The [Kerosene license](mods/clothing-handcuffs/LICENSE-kerosene.txt) is included with the mod that uses its data.
+- ViceNET is MIT licensed, and its [license](mods/close-quarters/LICENSE-vicenet.txt) is included with Close Quarters. vi-data and gta6-runtime-hashes are lists of the game's own names, used for reference.
 - The ScriptHook VI native list is used under CC BY 4.0.
 - Pricedown is by Typodermic Fonts. Barlow is by Jeremy Tribby, under the [SIL Open Font License](docs/template/fonts/Barlow-OFL.txt).
 - Gameplay frames come from the videos linked in each spec and belong to their creators and Rockstar Games.

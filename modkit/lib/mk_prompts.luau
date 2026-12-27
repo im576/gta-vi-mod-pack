@@ -1,6 +1,6 @@
 --!strict
 -- mk_prompts: the white button prompts our mods share, drawn like the game's own.
--- They float beside a person or a thing, or stack in the bottom right corner. A ringed button is
+-- They float beside a person or a thing, or stack on the right above the game's own. A ringed button is
 -- held, and the ring fills. Units are the UI kit's: the screen is 1080 high.
 --
 -- Buttons: cross, circle, square, triangle, up, down, left, right, L1, R1, L2, R2, L3, R3, LS, RS.
@@ -19,6 +19,7 @@ local STEP = 45
 local TEXT = 27
 local BESIDE = 60 -- to the right of the body
 local MARGIN = 60
+local ABOVE_GAME = 230 -- the game's own prompts fill up to three rows below this
 local RING_DOTS = 24
 local LIST_ROWS = 7
 local WHITE = { 255, 255, 255, 1 }
@@ -178,12 +179,12 @@ function Prompts.list(labels: { string }, chosen: number, button: string, x: num
     Draw.set_alpha(1)
 end
 
--- Rows in the bottom right corner with the label left of the button, where the game shows the
--- controls of whatever the player is doing.
+-- Rows on the right with the label left of the button, stacked above the corner where the game
+-- shows the controls of whatever the player is doing.
 function Prompts.corner(rows: { Row })
     local right = Draw.width() - 36 - ICON
     for i, row in rows do
-        local row_y = 1080 - 36 - ICON - (#rows - i) * STEP
+        local row_y = 1080 - ABOVE_GAME - ICON - (#rows - i) * STEP
         Draw.set_alpha(if row.faint then DIM else 1)
         icon(row.button, right, row_y)
         if row.ring then
