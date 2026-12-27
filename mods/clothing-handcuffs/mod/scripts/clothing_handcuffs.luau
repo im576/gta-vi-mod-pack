@@ -10,6 +10,7 @@ local Body = require("ch_body")
 local Draw = require("ui_kit_draw")
 local Dress = require("ch_dress")
 local Game = require("ch_game")
+local Look = require("ch_look")
 local Mod = require("ch_mod")
 local People = require("ch_people")
 local Prompts = require("mk_prompts")
@@ -42,6 +43,13 @@ local function change(ped: string, off: any, on: any, reply: any)
     Dress.change(dress, ped, off, on, reply)
 end
 
+local function add_body(ped: string, reply: any)
+    Dress.add_body(dress, ped, reply)
+end
+
+-- Other mods, Close Quarters for one, ask for a whole outfit change here.
+local look = Look.new({ worn = worn, change = change, add_body = add_body }, Game.person)
+
 local mod = Mod.new({
     game = Game,
     clothes = {
@@ -50,9 +58,7 @@ local mod = Mod.new({
             Body.remove(body, ped, garments, reply)
         end,
         change = change,
-        add_body = function(ped, reply)
-            Dress.add_body(dress, ped, reply)
-        end,
+        add_body = add_body,
         cancel = function(ped)
             Dress.cancel(dress, ped)
         end,
@@ -124,6 +130,7 @@ end
 vise.on_tick(function(dt: number)
     Body.tick(body, dt)
     Dress.tick(dress, dt)
+    Look.tick(look)
     tick_wardrobe(dt)
     local showing = Wardrobe.is_open(wardrobe)
     Mod.tick(mod, dt, showing)

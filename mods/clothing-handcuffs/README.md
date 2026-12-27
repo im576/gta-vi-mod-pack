@@ -25,6 +25,7 @@ models never get a prompt. Keep every new action behind `People.adult`.
 - `ch_taking` and `ch_locker` move clothes. `ch_dress` puts clothes on and rebuilds the body.
 - `ch_cuffs` and `ch_drops` hold the handcuff rules. `ch_actions` and `ch_game` are the only parts that act on people or read the controller.
 - `ch_wardrobe` is the locker screen, on hold until `KEEP_CLOTHES` is turned on. `ch_report` writes the testing lines.
+- `ch_look` changes a whole outfit when another mod asks, and remembers what to put back. The asking mod must have checked that the person agrees.
 - `native/` reads and removes clothes with the game's own functions. Build 1.0.2.1 only.
 - `tools/gen_data.py` regenerates `mk_adults`, `ch_categories` and `ch_garment_names` from Kerosene's data.
 

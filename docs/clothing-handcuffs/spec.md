@@ -4,8 +4,8 @@ kicker: Grand Theft Auto VI / Story mode mod
 tagline: Take clothes from anyone who can't defend themselves, one piece at a time or all at once. Cuff people, walk them, carry them and let them go.
 footer: Clothing & Handcuffs
 fact: Design | Draft 0.7
-fact: Mod | Version 0.3.0
-fact: Date | 25 December 2026
+fact: Mod | Version 0.4.0
+fact: Date | 26 December 2026
 fact: Status | Built, not yet played
 cover: images/REF-002-carry.jpg | 37% 95% / auto 150%
 cover: images/REF-005-approach.jpg | 70% 46% / auto 170%
@@ -146,7 +146,7 @@ Lines vary, with quiet gaps between them, and one line never interrupts another.
 Claude's build log. The whole design is written as a mod and passes its offline tests. It has never run in the game.
 
 ::: stats
-62 | offline tests for this mod, all passing
+66 | offline tests for this mod, all passing
 1,010 | adult models the mod may touch, and no one else
 0 | minutes played in the real game so far
 :::
@@ -156,6 +156,7 @@ Claude's build log. The whole design is written as a mod and passes its offline 
 0.2.0 | Adults only | The mod checks everyone against a list of adult models. Children, named characters and unknown models never get a prompt.
 0.2.1 | Full audit | I read all the code again and compared it with a mod menu that already works in the game. It turned up real mistakes, including one that would have kept Cuff and Uncuff from ever showing.
 0.3.0 | Your new rules | Up to three pairs, no automatic return, 25% drop chance. The locker is switched off but kept.
+0.4.0 | Works with Close Quarters | Scenes in that mod can undress people who agree, and every piece goes back on.
 :::
 
 ### Different from the design

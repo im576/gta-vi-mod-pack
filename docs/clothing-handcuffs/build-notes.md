@@ -5,7 +5,7 @@ This file records what was built and how it was checked.
 
 ## Next work
 
-Clothing & Handcuffs is at design draft 0.7 and fully written as version 0.3.0. It passes offline and has never run in the game.
+Clothing & Handcuffs is at design draft 0.7 and fully written as version 0.4.0. It passes offline and has never run in the game.
 The next step is the in-game list below, in order. Fix what it finds before adding anything.
 The Controls section of the spec is the button map. Ringed prompts are held and plain prompts are tapped, as in the game. Strip All is always a hold.
 Garment choices are small white prompts, never a list panel.
@@ -13,6 +13,13 @@ The PDF is a reading copy of `spec.md`. Run `modkit spec clothing-handcuffs` aft
 REF files are gameplay frames. UI files are proposed overlays.
 
 ## Built
+
+### 0.4.0: clothes for other mods (2026-12-26, offline only)
+
+- `ch_look` changes a whole outfit when another mod asks: dressed, underwear or nothing. It remembers what came off and puts it back. Close Quarters uses it in scenes.
+- It refuses anyone who isn't an adult, or who is cuffed, carried or not awake. Whether the person agrees is for the asking mod to check, and Close Quarters does.
+- Requests come in on the event `clothing_handcuffs:look` with an `id`, a `ped` (32 hex digits) and a `look` (`clothed`, `partial` or `nude`). Answers go out on `clothing_handcuffs:reply`.
+- `modkit test clothing-handcuffs`: 66 passed, 4 of them new. Still to check in the game: that every piece comes back on, on several different people.
 
 ### 0.3.0: MOD-001 to MOD-011 (2026-12-24, offline only)
 

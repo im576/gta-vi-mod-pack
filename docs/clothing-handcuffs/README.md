@@ -2,7 +2,7 @@
 
 Take clothes from anyone who can't defend themselves, one piece at a time or all at once. Cuff people, walk them, carry them and let them go.
 
-**Version 0.3.0** · Built, not yet played in the real game
+**Version 0.4.0** · Built, not yet played in the real game
 
 [Spec (PDF)](Clothing-and-Handcuffs-Spec.pdf) · [Spec text](spec.md) · [Build notes](build-notes.md) · [All the code](../../mods/clothing-handcuffs)
 
@@ -39,7 +39,8 @@ Take clothes from anyone who can't defend themselves, one piece at a time or all
 | Reactions | Awake people flinch, look at you and protest | [ch_reactions](../../mods/clothing-handcuffs/mod/scripts/lib/ch_reactions.luau) |
 | The locker (on hold) | Keeps the clothes you take. Switched off until its new design is ready | [ch_locker](../../mods/clothing-handcuffs/mod/scripts/lib/ch_locker.luau), [ch_wardrobe](../../mods/clothing-handcuffs/mod/scripts/lib/ch_wardrobe.luau) |
 | Start of the mod | Puts all of this together | [clothing_handcuffs](../../mods/clothing-handcuffs/mod/scripts/clothing_handcuffs.luau) |
-| Tests | 62 offline tests | [tests](../../mods/clothing-handcuffs/tests) |
+| Clothes for other mods | Lets [Close Quarters](../close-quarters/README.md) undress an adult who agrees, and puts every piece back | [ch_look](../../mods/clothing-handcuffs/mod/scripts/lib/ch_look.luau) |
+| Tests | 66 offline tests | [tests](../../mods/clothing-handcuffs/tests) |
 
 ## Still to check in the game
 
