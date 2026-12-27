@@ -17,9 +17,9 @@ Take clothes from anyone who can't defend themselves, one piece at a time or all
 | Feature | What it does | Code |
 | --- | --- | --- |
 | Who can be stripped | Dead, knocked out, hurt, cuffed or carried people. Never anyone who can fight back | [ch_people](../../mods/clothing-handcuffs/mod/scripts/lib/ch_people.luau) |
-| Adults only | Checks everyone against a list of 1,010 adult models. Everybody else never gets a prompt | [ch_adults](../../mods/clothing-handcuffs/mod/scripts/lib/ch_adults.luau) |
+| Adults only | Checks everyone against a list of 1,010 adult models. Everybody else never gets a prompt | [mk_adults](../../modkit/lib/mk_adults.luau) |
 | One piece at a time | Tap Clothing, then the arrow beside a garment | [ch_flow](../../mods/clothing-handcuffs/mod/scripts/lib/ch_flow.luau), [ch_garments](../../mods/clothing-handcuffs/mod/scripts/lib/ch_garments.luau) |
-| Strip All | Hold one button to take everything. Letting go early changes nothing | [ch_hold](../../mods/clothing-handcuffs/mod/scripts/lib/ch_hold.luau), [ch_taking](../../mods/clothing-handcuffs/mod/scripts/lib/ch_taking.luau) |
+| Strip All | Hold one button to take everything. Letting go early changes nothing | [mk_hold](../../modkit/lib/mk_hold.luau), [ch_taking](../../mods/clothing-handcuffs/mod/scripts/lib/ch_taking.luau) |
 | Whole bodies | Rebuilds the body after the last piece so nothing is missing | [ch_body](../../mods/clothing-handcuffs/mod/scripts/lib/ch_body.luau), [plugin](../../mods/clothing-handcuffs/native/plugin.cpp) |
 
 ## Handcuffs
@@ -35,7 +35,7 @@ Take clothes from anyone who can't defend themselves, one piece at a time or all
 
 | Feature | What it does | Code |
 | --- | --- | --- |
-| Prompts | Draws the buttons in the style of the game's own | [ch_prompts](../../mods/clothing-handcuffs/mod/scripts/lib/ch_prompts.luau) |
+| Prompts | Draws the buttons in the style of the game's own | [mk_prompts](../../modkit/lib/mk_prompts.luau) |
 | Reactions | Awake people flinch, look at you and protest | [ch_reactions](../../mods/clothing-handcuffs/mod/scripts/lib/ch_reactions.luau) |
 | The locker (on hold) | Keeps the clothes you take. Switched off until its new design is ready | [ch_locker](../../mods/clothing-handcuffs/mod/scripts/lib/ch_locker.luau), [ch_wardrobe](../../mods/clothing-handcuffs/mod/scripts/lib/ch_wardrobe.luau) |
 | Start of the mod | Puts all of this together | [clothing_handcuffs](../../mods/clothing-handcuffs/mod/scripts/clothing_handcuffs.luau) |

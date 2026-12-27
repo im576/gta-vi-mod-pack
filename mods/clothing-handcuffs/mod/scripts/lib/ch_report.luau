@@ -1,7 +1,7 @@
 --!strict
 -- One log line about the player and one about the closest person, for testing in the game: when a
 -- prompt is missing, these say why. Game-independent.
-local Adults = require("ch_adults")
+local Adults = require("mk_adults")
 local Garments = require("ch_garments")
 local People = require("ch_people")
 

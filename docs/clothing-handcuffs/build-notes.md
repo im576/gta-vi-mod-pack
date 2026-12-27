@@ -24,7 +24,7 @@ REF files are gameplay frames. UI files are proposed overlays.
 - MOD-010: only people who are dead, knocked out, cuffed or carried get prompts.
 - MOD-011: an officer who dies may drop a pair, decided once for each officer. A label marks it, and walking over it picks it up.
 - The locker is on hold: taken clothes are just gone. It is written and tested, and `KEEP_CLOTHES` in the entry script turns it back on.
-- Only the 1,010 adult models in `ch_adults` can be touched. Version 0.1.0 did not have this check, so don't use it.
+- Only the 1,010 adult models in `mk_adults` can be touched. Version 0.1.0 did not have this check, so don't use it.
 
 Checked on the Mac mini:
 

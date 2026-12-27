@@ -3,7 +3,7 @@
 -- the top, a dark panel on the left and a light bar on the selected row.
 -- Units are the UI kit's: the screen is 1080 high.
 local Draw = require("ui_kit_draw")
-local Prompts = require("ch_prompts")
+local Prompts = require("mk_prompts")
 local Wardrobe = require("ch_wardrobe")
 
 local View = {}

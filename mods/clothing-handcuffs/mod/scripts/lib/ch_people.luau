@@ -1,7 +1,7 @@
 --!strict
 -- Who a person is right now and what may be done with them. Game-independent.
 -- Everything starts with `adult`: anyone who isn't on the adult list is never offered a prompt.
-local Adults = require("ch_adults")
+local Adults = require("mk_adults")
 
 export type Person = {
     x: number, y: number, z: number,

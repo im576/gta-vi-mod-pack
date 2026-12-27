@@ -17,7 +17,7 @@ to three pairs of handcuffs, and get a used one back only by picking it up. Ever
 The VISE overlay has a page for the mod: how often officers drop handcuffs, and two testing
 options: always have a pair, and write what the mod sees to the log.
 
-Only models on the adult list in `ch_adults` can be touched. Children, named characters and unknown
+Only models on the adult list in `mk_adults` can be touched. Children, named characters and unknown
 models never get a prompt. Keep every new action behind `People.adult`.
 
 - `mod/scripts/clothing_handcuffs.luau` connects the `ch_*` libraries to the game.
@@ -26,7 +26,7 @@ models never get a prompt. Keep every new action behind `People.adult`.
 - `ch_cuffs` and `ch_drops` hold the handcuff rules. `ch_actions` and `ch_game` are the only parts that act on people or read the controller.
 - `ch_wardrobe` is the locker screen, on hold until `KEEP_CLOTHES` is turned on. `ch_report` writes the testing lines.
 - `native/` reads and removes clothes with the game's own functions. Build 1.0.2.1 only.
-- `tools/gen_data.py` regenerates `ch_adults`, `ch_categories` and `ch_garment_names` from Kerosene's data.
+- `tools/gen_data.py` regenerates `mk_adults`, `ch_categories` and `ch_garment_names` from Kerosene's data.
 
 ```sh
 modkit test clothing-handcuffs

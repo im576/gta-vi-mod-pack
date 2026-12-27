@@ -1,7 +1,7 @@
 -- What the mod draws, and its testing lines written by the real script.
 local T = require("vise_test")
 local Draw = require("ui_kit_draw")
-local Prompts = require("ch_prompts")
+local Prompts = require("mk_prompts")
 
 local ADULT = 0x005EECF9D1881384
 

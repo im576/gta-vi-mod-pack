@@ -1,6 +1,6 @@
 -- Who the mod may touch at all.
 local T = require("vise_test")
-local Adults = require("ch_adults")
+local Adults = require("mk_adults")
 local People = require("ch_people")
 
 local function kind(name: string): string?
